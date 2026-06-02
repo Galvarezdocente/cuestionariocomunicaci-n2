@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuestionario Semana 2 IPLACEX</title>
+<style>
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#eef3f8}
+header{background:linear-gradient(135deg,#003B70,#00539B);color:#fff;padding:25px;text-align:center}
+.container{max-width:1100px;margin:auto;padding:20px}
+.card{background:#fff;border-radius:12px;padding:20px;margin:18px 0;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+h2{color:#003B70}
+.btn{background:#F58220;color:#fff;border:none;padding:10px 18px;border-radius:8px;cursor:pointer}
+.btn2{background:#003B70;color:#fff;border:none;padding:14px 24px;border-radius:8px;cursor:pointer;font-size:16px}
+.correct{color:green;font-weight:bold}
+.wrong{color:#c62828;font-weight:bold}
+#resultado{font-size:20px;margin-top:20px}
+textarea{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>Cuestionario Autoinstructivo - Semana 2</h1>
+<p>Comunicación y Redacción | IPLACEX</p>
+<p>Lee atentamente cada texto y selecciona la alternativa correcta.</p>
+</header>
+<div class="container">
+<button class="btn" onclick="leerInstrucciones()">🔊 Escuchar instrucciones</button>
+<form id="quiz"></form>
+<button class="btn2" type="button" onclick="corregir()">Finalizar y Ver Resultados</button>
+<div id="resultado"></div>
+</div>
+
+<script>
+const preguntas=[
+{
+texto:`Lee el siguiente texto:
+Durante una reunión de equipo, la jefa observa que varios informes aún no han sido entregados. Entonces señala: "Sería ideal que todos los reportes estuvieran listos antes de las cuatro de la tarde para evitar retrasos con el cliente." Minutos después, los integrantes comienzan a trabajar aceleradamente para terminar sus documentos.
+¿Cuál es la fuerza ilocutiva predominante en el mensaje de la jefa?`,
+alts:["Informar una situación administrativa.","Describir el estado de avance del proyecto.","Solicitar indirectamente la entrega de los informes.","Expresar preocupación por el desempeño del equipo."],
+ok:2},
+{
+texto:`Lee el texto:
+Al finalizar una presentación, el profesor comenta a un estudiante: "Veo que preparaste las diapositivas a último momento." El estudiante baja la mirada y responde que intentará organizarse mejor la próxima vez.
+¿Qué permite inferir la reacción del estudiante?`,
+alts:["Que interpretó el comentario como un elogio.","Que comprendió una crítica implícita en el mensaje.","Que no entendió la observación realizada.","Que considera injusta la evaluación del profesor."],
+ok:1},
+{
+texto:`Lee el texto:
+El teletrabajo se ha expandido considerablemente durante los últimos años. Diversas investigaciones muestran que puede aumentar la flexibilidad laboral y reducir tiempos de traslado. Sin embargo, también se han identificado dificultades asociadas al aislamiento social y a la desconexión entre vida laboral y personal. Por ello, las organizaciones han comenzado a implementar políticas que permitan equilibrar sus beneficios y riesgos.
+¿Cuál es la idea principal del texto?`,
+alts:["El teletrabajo reduce los tiempos de traslado.","Las organizaciones implementan nuevas políticas laborales.","El teletrabajo presenta ventajas y desafíos que requieren gestión.","Las investigaciones sobre teletrabajo han aumentado."],
+ok:2},
+{
+texto:`Considera el texto anterior.
+¿Cuál de las siguientes corresponde a una idea secundaria?`,
+alts:["El teletrabajo requiere equilibrar beneficios y riesgos.","El teletrabajo presenta ventajas y desafíos.","Las organizaciones deben gestionar los efectos del teletrabajo.","El teletrabajo puede reducir tiempos de traslado."],
+ok:3},
+{
+texto:`Lee el texto:
+Según un informe reciente, el 82% de los estudiantes universitarios utiliza plataformas digitales para complementar sus estudios. No obstante, menos del 25% declara haber recibido formación formal para evaluar la confiabilidad de la información encontrada en línea.
+¿Qué conclusión puede inferirse razonablemente?`,
+alts:["Los estudiantes prefieren los recursos digitales a los libros impresos.","Las universidades deberían fortalecer la alfabetización informacional.","Las plataformas digitales contienen información incorrecta.","Los estudiantes utilizan internet únicamente con fines académicos."],
+ok:1},
+{
+texto:`Lee la siguiente situación:
+Tras analizar un artículo sobre energías renovables, un lector concluye que algunos argumentos presentan escasa evidencia y que ciertos datos podrían estar desactualizados.
+¿Qué nivel de lectura está utilizando principalmente?`,
+alts:["Identificar.","Relacionar.","Interpretar.","Evaluar."],
+ok:3},
+{
+texto:`Lee el texto:
+Al terminar la jornada, Valentina observó que las luces de todas las oficinas seguían encendidas, aunque el edificio estaba prácticamente vacío. A la mañana siguiente, envió un correo proponiendo nuevas medidas de ahorro energético.
+¿Qué se puede inferir?`,
+alts:["Valentina trabaja en el área de mantenimiento.","La empresa enfrenta una crisis financiera.","Valentina percibió un uso ineficiente de recursos.","Las oficinas permanecen abiertas durante toda la noche."],
+ok:2},
+{
+texto:`Lee el siguiente fragmento:
+"La inteligencia artificial está transformando múltiples sectores productivos. En este texto se analizarán sus principales aplicaciones y desafíos éticos."
+¿A qué parte de la estructura textual corresponde principalmente este fragmento?`,
+alts:["Desarrollo.","Introducción.","Conclusión.","Síntesis argumentativa."],
+ok:1},
+{
+texto:`Lee el texto:
+"Las redes sociales han modificado la manera en que las personas se informan. En primer lugar, permiten acceder rápidamente a noticias de todo el mundo. Sin embargo, también facilitan la difusión de información falsa. Por ello, resulta fundamental desarrollar habilidades críticas para evaluar las fuentes consultadas."
+¿Cuál es la función del último enunciado?`,
+alts:["Introducir el tema.","Aportar un ejemplo.","Presentar una conclusión derivada del análisis previo.","Describir una característica secundaria."],
+ok:2},
+{
+texto:`Lee el diálogo:
+—¿Podrás terminar el informe esta semana?
+—Te aseguro que el viernes lo tendrás en tu correo.
+¿Qué tipo de acto de habla predomina en la respuesta?`,
+alts:["Asertivo.","Expresivo.","Directivo.","Compromisorio."],
+ok:3},
+{
+texto:`Lee el texto:
+Una empresa decidió eliminar las reuniones presenciales semanales y reemplazarlas por correos electrónicos. Tres meses después, los proyectos comenzaron a presentar más errores de coordinación y aumentaron los retrasos en la entrega de tareas.
+¿Qué inferencia resulta más consistente con la información presentada?`,
+alts:["Los trabajadores prefieren las reuniones presenciales.","La comunicación exclusivamente escrita puede ser insuficiente para coordinar equipos.","Los correos electrónicos generan errores técnicos frecuentes.","Los proyectos eran deficientes antes del cambio implementado."],
+ok:1},
+{
+texto:`Lee el texto:
+La lectura desarrolla habilidades cognitivas fundamentales, como la comprensión, el pensamiento crítico y la capacidad de análisis. Además, favorece la adquisición de vocabulario y mejora la expresión escrita. Diversos estudios han demostrado que quienes mantienen hábitos lectores frecuentes suelen desenvolverse mejor en contextos académicos y profesionales.
+¿Cuál de las siguientes opciones sintetiza mejor la idea principal?`,
+alts:["La lectura mejora el vocabulario de las personas.","Los estudios respaldan los beneficios de la lectura.","La lectura contribuye significativamente al desarrollo académico y cognitivo.","Los lectores frecuentes obtienen mejores resultados profesionales."],
+ok:2}
+];
+
+const q=document.getElementById("quiz");
+preguntas.forEach((p,i)=>{
+let h=`<div class="card"><h2>Pregunta ${i+1}</h2><p>${p.texto}</p>
+<button type="button" class="btn" onclick="leer(${i})">🔊 Escuchar pregunta</button><br><br>`;
+p.alts.forEach((a,j)=>{
+h+=`<label><input type="radio" name="q${i}" value="${j}"> ${String.fromCharCode(65+j)}) ${a}</label><br><br>`;
+});
+h+=`<div id="fb${i}"></div></div>`;
+q.innerHTML+=h;
+});
+
+function leer(i){
+let u=new SpeechSynthesisUtterance(preguntas[i].texto);
+u.lang='es-CL';
+speechSynthesis.speak(u);
+}
+function leerInstrucciones(){
+let u=new SpeechSynthesisUtterance('Bienvenido al cuestionario autoinstructivo. Lea o escuche cada pregunta y seleccione una alternativa. Al finalizar presione el botón ver resultados.');
+u.lang='es-CL';
+speechSynthesis.speak(u);
+}
+function corregir(){
+let punt=0;
+preguntas.forEach((p,i)=>{
+let s=document.querySelector('input[name=q'+i+']:checked');
+let fb=document.getElementById('fb'+i);
+if(s){
+if(Number(s.value)===p.ok){
+punt++;
+fb.innerHTML='<span class="correct">✔ Correcta</span>';
+}else{
+fb.innerHTML='<span class="wrong">✘ Incorrecta. Respuesta correcta: '+String.fromCharCode(65+p.ok)+'</span>';
+}
+}else{
+fb.innerHTML='<span class="wrong">Sin responder. Respuesta correcta: '+String.fromCharCode(65+p.ok)+'</span>';
+}
+});
+let porc=Math.round((punt/preguntas.length)*100);
+document.getElementById('resultado').innerHTML='<div class="card"><b>Puntaje:</b> '+punt+'/'+preguntas.length+' ('+porc+'%)</div>';
+window.scrollTo(0,document.body.scrollHeight);
+}
+</script>
+</body>
+</html>
